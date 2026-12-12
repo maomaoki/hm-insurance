@@ -4,8 +4,25 @@
 .env
 .env.*
 !.env.example
+!.env.sample
+# Milvus 等中间件的配置文件常内嵌 apikey，只保留模板
+data/env/user.yaml
+!data/env/user.yaml.example
 *.pem
 *.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.session
+# 常见凭据文件
+credentials*.json
+service-account*.json
+.npmrc
+.envrc
+.ssh/
+id_rsa*
+id_ed25519*
 
 # ==========================
 # 前端 (frontend/)
@@ -18,6 +35,7 @@ frontend/.vite/
 frontend/coverage/
 frontend/*.tsbuildinfo
 frontend/.eslintcache
+*.local
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -27,31 +45,36 @@ lerna-debug.log*
 # ==========================
 # 后端 (Python)
 # ==========================
+# 缓存与字节码（这些名字足够独特，任意层级匹配也安全）
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib64/
-parts/
-sdist/
-var/
-wheels/
 *.egg-info/
 .installed.cfg
 *.egg
 
-# 虚拟环境
+# 构建/打包产物：锚定到具体目录，避免误伤 app/build/ 这类源码目录
+/insurance-agent/build/
+/insurance-agent/dist/
+/insurance-agent/sdist/
+/insurance-agent/downloads/
+/insurance-agent/eggs/
+/insurance-agent/.eggs/
+/insurance-agent/wheels/
+/insurance-agent/lib64/
+/insurance-agent/parts/
+/insurance-agent/var/
+/insurance-agent/develop-eggs/
+
+# 虚拟环境（uv 默认 .venv；不用裸 env/ 以免忽略 app/env/ 这类代码目录）
 .venv/
+/.venv/
 venv/
-ENV/
-env/
+/.venv.bak/
+**/venv.bak/
+.python-version.bak
 
 # uv 本地缓存 / 构建产物
 .uv/
@@ -66,13 +89,17 @@ env/
 .pytype/
 .coverage
 .coverage.*
+coverage.xml
 htmlcov/
-.cache/
+/insurance-agent/.cache/
 .ipynb_checkpoints/
+.jupyter/
 
 # 日志与临时文件
 *.log
+logs/
 *.sqlite3
+*.sqlite
 *.db
 
 # ==========================
@@ -91,6 +118,8 @@ data/tmp/
 *.iml
 *.swp
 *.swo
+*.orig
+*.rej
 
 # ==========================
 # 系统文件
