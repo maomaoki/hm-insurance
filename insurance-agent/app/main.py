@@ -14,6 +14,11 @@ from fastapi.responses import JSONResponse
 
 from app.core.exceptions import ApplicationError
 
+import sys
+from app.infra.checkpointer import (
+    close_checkpointer,
+    init_checkpointer,
+)
 
 # 配置 日志 等级
 configure_logging(settings.log.level)
@@ -27,12 +32,20 @@ logger = get_logger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info(f"【{settings.app.name}】应用启动中...")
+
     from app.infra.database import check_database, close_database
+
     try:
+        # 1.检查业务数据库连接
         await check_database()
+        # 2.初始化Checkpointer
+        checkpointer = await init_checkpointer()
         yield
     finally:
         logger.info("应用关闭中... ")
+        # 3.关闭Checkpointer连接池
+        await close_checkpointer()
+        # 4.关闭SQLAlchemy连接池
         await close_database()
 
 # 配置 app
@@ -66,10 +79,11 @@ async def health_check():
     return {"status": "ok"}
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     uvicorn.run(
         "app.main:app",
         host=settings.app.host,
         port=settings.app.port,
         reload=False,
+        loop= "asyncio:SelectorEventLoop" if sys.platform == "win32" else "auto",
     )
