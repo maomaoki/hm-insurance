@@ -8,6 +8,7 @@ from app.modules.product.router import router as product_router
 from app.modules.chat_thread.router import router as chat_thread_router
 
 from app.modules.chat_thread.exceptions import ChatThreadNotFoundError
+from app.modules.chat.router import router as chat_router
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -19,6 +20,8 @@ from app.infra.checkpointer import (
     close_checkpointer,
     init_checkpointer,
 )
+
+from app.agents.insurance_advisor import init_insurance_agent
 
 # 配置 日志 等级
 configure_logging(settings.log.level)
@@ -40,6 +43,8 @@ async def lifespan(app: FastAPI):
         await check_database()
         # 2.初始化Checkpointer
         checkpointer = await init_checkpointer()
+        # 3.初始化保险顾问Agent
+        app.state.agent = init_insurance_agent(checkpointer)
         yield
     finally:
         logger.info("应用关闭中... ")
@@ -57,7 +62,7 @@ app = FastAPI(
 
 app.include_router(product_router)
 app.include_router(chat_thread_router)
-
+app.include_router(chat_router)
 
 @app.exception_handler(ApplicationError)
 async def handle_application_error(

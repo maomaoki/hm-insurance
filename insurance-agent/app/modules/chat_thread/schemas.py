@@ -2,6 +2,10 @@ from datetime import datetime
 from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
+from typing import Any, Literal
+
+from pydantic import BaseModel
+
 
 
 class ChatThreadCreate(BaseModel):
@@ -14,7 +18,6 @@ class ChatThreadCreate(BaseModel):
     def normalize_title(cls, value: str) -> str:
         return value.strip()
 
-
 class ChatThreadResponse(BaseModel):
     """会话响应"""
 
@@ -22,3 +25,15 @@ class ChatThreadResponse(BaseModel):
     title: str
     created_at: datetime
     updated_at: datetime
+
+class ChatMessageResponse(BaseModel):
+    """历史消息"""
+
+    role: Literal["user", "assistant"]
+    content: str
+
+class ChatHistoryResponse(BaseModel):
+    """会话历史响应"""
+
+    thread_id: UUID
+    messages: list[ChatMessageResponse]
